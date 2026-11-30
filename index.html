@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trade Journal</title>
+<meta name="description" content="ปฏิทินบันทึกผลการเทรดรายวัน เทียบกับเป้าหมาย">
+<meta name="theme-color" content="#F6F5F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trade Journal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F6F5F1;color:#1A1A1A}
+body{font-family:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+#app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:10px;
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.page-day,.page-settings{gap:12px}
+.row{display:flex;align-items:center}
+.between{justify-content:space-between}
+.card{background:#fff;border:1px solid #E4E1D8;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.dark{background:#1A1A1A;color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.muted{color:#5E5C55}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;color:#1A1A1A;display:flex;align-items:center;justify-content:center;padding:0;border-radius:22px}
+.iconbtn:active{background:rgba(0,0,0,.06)}
+.gear{border:1px solid #E4E1D8;background:#fff}
+.logo{width:32px;height:32px;border-radius:10px;background:#1A1A1A;color:#F6F5F1;display:flex;align-items:center;justify-content:center}
+.stat{flex:1 1 0;min-width:0;background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:10px 12px}
+.stat .l{font-size:11px;color:#5E5C55}
+.stat .v{font-size:17px;font-weight:700;margin-top:2px;letter-spacing:-.01em;white-space:nowrap}
+.stat .s{font-size:11px;color:#5E5C55}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:12px;font-weight:500;color:#5E5C55}
+.cell{display:flex;flex-direction:column;justify-content:space-between;height:64px;padding:5px 4px 5px 5px;border-radius:10px}
+a.cell:active{transform:scale(.96)}
+.cell .top{display:flex;align-items:center;justify-content:space-between}
+.cell .n{font-size:12px;font-weight:600;line-height:18px;padding:0 5px;border-radius:9px}
+.cell .t{font-size:10.5px;line-height:14px}
+.cell .a{font-size:13px;line-height:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px;font-size:11px;color:#5E5C55}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;background:#1A1A1A;color:#fff;border:0;font-size:15px;font-weight:600;width:100%}
+.btn:active{opacity:.85}
+.btn.ghost{height:44px;background:transparent;color:#1A1A1A;border:1px solid #D9D6CB;font-size:14px;font-weight:500}
+.btn.danger{height:40px;background:transparent;color:#9B1C1C;border:0;font-size:13px;font-weight:500}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span.lb{font-size:12px;color:#5E5C55}
+.inp{display:flex;align-items:center;height:44px;border:1px solid #D9D6CB;border-radius:12px;padding:0 12px;gap:6px;background:#fff}
+.inp.big{height:48px}
+.inp:focus-within,.plain:focus{border-color:#1A1A1A}
+.inp input{flex:1 1 0;min-width:0;border:0;outline:0;background:transparent;font-size:16px;font-weight:600;color:#1A1A1A;padding:0}
+.inp.big input{font-size:18px}
+.inp .u{font-size:14px;font-weight:600;color:#5E5C55}
+.inp .u2{font-size:13px;color:#5E5C55;font-weight:400}
+.plain{height:44px;width:100%;border:1px solid #D9D6CB;border-radius:12px;padding:0 12px;background:#fff;font-size:16px;font-weight:600;color:#1A1A1A;outline:0}
+textarea.plain{height:92px;padding:12px;font-size:15px;font-weight:400;resize:none}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{height:44px;padding:0 16px;border-radius:22px;border:1px solid #D9D6CB;background:#fff;color:#1A1A1A;font-size:14px;font-weight:500}
+.tag.on{border-color:#1A1A1A;background:#1A1A1A;color:#fff}
+.banner{border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw{width:22px;height:22px;accent-color:#1A1A1A;margin:0}
+.err{font-size:12px;color:#9B1C1C}
+.err:empty{display:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:10;max-width:90vw}
+.spacer{margin-top:auto}
+.hide{display:none}
+@media (min-width:600px){#app{margin-top:16px;margin-bottom:16px;min-height:calc(100dvh - 32px);border-radius:24px;box-shadow:0 2px 20px rgba(0,0,0,.08);background:#F6F5F1}html,body{background:#E9E7E0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+'use strict';
+/* ============ ข้อมูล / การเก็บ ============ */
+const STORE_KEY = 'tradeJournal.v1';
+const DEFAULTS = () => ({
+  settings: { startCapital: 1000, pct: 5, days: 30, startDate: ymd(new Date()), compound: false },
+  entries: {}
+});
+let DB = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      const def = DEFAULTS();
+      return { settings: Object.assign(def.settings, d.settings || {}), entries: d.entries || {} };
+    }
+  } catch (e) { console.warn('load failed', e); }
+  return DEFAULTS();
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); return true; }
+  catch (e) { toast('บันทึกไม่สำเร็จ: พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็มหรือถูกปิดไว้'); return false; }
+}
+
+/* ============ ตัวช่วย ============ */
+const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MON_S = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_WD = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const TH_WD_S = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const PAL = {
+  hit:     { bg:'#D5F2DF', fg:'#0F4D2B', sub:'#2F6B47', border:'1px solid #D5F2DF', text:'ถึงเป้า' },
+  partial: { bg:'#FBEBB0', fg:'#5C3D00', sub:'#7A5A12', border:'1px solid #FBEBB0', text:'กำไรแต่ไม่ถึงเป้า' },
+  loss:    { bg:'#FAD7D7', fg:'#7A1414', sub:'#8E3A3A', border:'1px solid #FAD7D7', text:'ขาดทุน' },
+  flat:    { bg:'#EFEDE6', fg:'#3D3C38', sub:'#6F6D66', border:'1px solid #EFEDE6', text:'เสมอตัว' },
+  none:    { bg:'transparent', fg:'#5E5C55', sub:'#6F6D66', border:'1px solid #DDDAD0', text:'ยังไม่มีบันทึก' }
+};
+const ICON = {
+  cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>',
+  gear:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+  left:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+  right:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+  check:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+  down:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="5 13 12 20 19 13"></polyline></svg>`,
+  up:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="19" x2="19" y2="5"></line><polyline points="9 5 19 5 19 15"></polyline></svg>`,
+  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>',
+  edit:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>'
+};
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function round2(n){ return Math.round(n * 100) / 100; }
+function fmt(n){ return round2(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+function signed(n){ n = round2(n); return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)); }
+function money(n){ return '$' + fmt(n); }
+function signedMoney(n){ n = round2(n); return (n < 0 ? '−$' : n > 0 ? '+$' : '$') + fmt(Math.abs(n)); }
+function parseNum(s){
+  if (typeof s === 'number') return s;
+  const t = String(s == null ? '' : s).replace(/[,\s$]/g, '').replace(/−/g, '-');
+  if (t === '' || t === '-' || t === '.') return NaN;
+  const n = Number(t);
+  return isFinite(n) ? n : NaN;
+}
+function thDate(d, withWd){
+  return (withWd ? TH_WD[d.getDay()] + ' ' : '') + d.getDate() + ' ' + TH_MON_S[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+}
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg; t.setAttribute('role','status');
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+/* ============ ตรรกะคำนวณ ============ */
+function sortedKeys(){ return Object.keys(DB.entries).sort(); }
+function capitalBefore(key){
+  let cap = DB.settings.startCapital;
+  for (const k of sortedKeys()) { if (k < key) cap = DB.entries[k].end; else break; }
+  return cap;
+}
+function currentCapital(){
+  const ks = sortedKeys();
+  return ks.length ? DB.entries[ks[ks.length - 1]].end : DB.settings.startCapital;
+}
+function targetFor(key){
+  const s = DB.settings;
+  const base = s.compound ? capitalBefore(key) : s.startCapital;
+  return base * s.pct / 100;
+}
+function statusOf(pnl, target){
+  if (pnl >= target - 1e-9 && pnl > 0) return 'hit';
+  if (pnl > 0) return 'partial';
+  if (pnl < 0) return 'loss';
+  return 'flat';
+}
+function entryInfo(key){
+  const e = DB.entries[key];
+  if (!e) return null;
+  const sod = capitalBefore(key);
+  const pnl = round2(e.end - sod);
+  const target = targetFor(key);
+  return { e, sod, pnl, target, status: statusOf(pnl, target) };
+}
+
+/* ============ Router ============ */
+let view = { y: new Date().getFullYear(), m: new Date().getMonth() };
+const app = document.getElementById('app');
+
+function route(){
+  const h = location.hash || '#/';
+  window.scrollTo(0, 0);
+  if (h.startsWith('#/settings')) return renderSettings();
+  const m = h.match(/^#\/day\/(\d{4}-\d{2}-\d{2})$/);
+  if (m) {
+    const d = parseYmd(m[1]);
+    if (ymd(d) === m[1] && m[1] <= ymd(new Date())) return renderDay(m[1]);
+  }
+  return renderMain();
+}
+window.addEventListener('hashchange', route);
+
+/* ============ หน้าปฏิทิน ============ */
+function renderMain(){
+  app.className = 'page-main';
+  const todayKey = ymd(new Date());
+  const first = new Date(view.y, view.m, 1).getDay();
+  const dim = new Date(view.y, view.m + 1, 0).getDate();
+  const monthPrefix = view.y + '-' + pad(view.m + 1) + '-';
+
+  let sum = 0, hits = 0, tradeDays = 0;
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<div></div>';
+  for (let d = 1; d <= dim; d++) {
+    const key = monthPrefix + pad(d);
+    const info = entryInfo(key);
+    const isToday = key === todayKey;
+    const isFuture = key > todayKey;
+    let st = 'none';
+    if (info) { st = info.status; sum += info.pnl; tradeDays++; if (info.status === 'hit') hits++; }
+    const p = PAL[st];
+    const target = targetFor(key);
+    const border = isToday ? '2px solid #1A1A1A' : p.border;
+    const bg = (isToday && !info) ? '#FFFFFF' : p.bg;
+    const numBg = isToday ? '#1A1A1A' : 'transparent';
+    const numFg = isToday ? '#FFFFFF' : p.fg;
+    const fg = (isToday && !info) ? '#1A1A1A' : p.fg;
+    const icon = st === 'hit' ? ICON.check(11) : st === 'loss' ? ICON.down(11) : st === 'partial' ? ICON.up(11) : '';
+    const label = d + ' ' + TH_MONTHS[view.m] + ' เป้า ' + fmt(target) + ' ดอลลาร์ ' + (isToday && !info ? 'วันนี้' : p.text) + (info ? ' ' + signed(info.pnl) + ' ดอลลาร์' : '');
+    const inner = `
+      <div class="top"><span class="n" style="background:${numBg};color:${numFg}">${d}</span>${icon}</div>
+      <div><div class="t" style="color:${(isToday && !info) ? '#5E5C55' : p.sub}">${fmt(target)}</div><div class="a">${info ? signed(info.pnl) : '–'}</div></div>`;
+    const style = `background:${bg};color:${fg};border:${border}${isFuture ? ';opacity:.55' : ''}`;
+    cells += isFuture
+      ? `<div class="cell" style="${style}" aria-label="${label}">${inner}</div>`
+      : `<a class="cell" href="#/day/${key}" style="${style}" aria-label="${label}">${inner}</a>`;
+  }
+
+  // ทุน ณ ต้นเดือน เพื่อคิด % กำไรของเดือน
+  const monthStartCap = capitalBefore(monthPrefix + '01');
+  const pnlColor = sum >= 0 ? '#14683A' : '#9B1C1C';
+  const pctTxt = (sum >= 0 ? '+' : '−') + Math.abs(monthStartCap ? sum / monthStartCap * 100 : 0).toFixed(1) + '%';
+
+  // การ์ดวันนี้
+  const tInfo = entryInfo(todayKey);
+  const tTarget = targetFor(todayKey);
+  const td = new Date();
+  const todayLabel = TH_WD[td.getDay()] + ' ' + td.getDate() + ' ' + TH_MON_S[td.getMonth()];
+  const todayLine = tInfo
+    ? `บันทึกแล้ว <span style="color:${tInfo.pnl >= 0 ? '#14683A' : '#9B1C1C'}">${signedMoney(tInfo.pnl)}</span> · ${PAL[tInfo.status].text}`
+    : `เป้า ${money(tTarget)} · ยังไม่ได้บันทึก`;
+
+  app.innerHTML = `
+    <div class="row between" style="height:44px">
+      <div class="row" style="gap:10px"><div class="logo">${ICON.cal}</div><span style="font-size:16px;font-weight:600;letter-spacing:-.01em">Trade Journal</span></div>
+      <a class="iconbtn gear" href="#/settings" aria-label="ตั้งค่าระบบ">${ICON.gear}</a>
+    </div>
+
+    <div class="row between" style="height:48px">
+      <button class="iconbtn" id="prev" aria-label="เดือนก่อนหน้า">${ICON.left}</button>
+      <h1 id="monthTitle" style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;cursor:pointer" title="กลับมาเดือนนี้">${TH_MONTHS[view.m]} ${view.y + 543}</h1>
+      <button class="iconbtn" id="next" aria-label="เดือนถัดไป">${ICON.right}</button>
+    </div>
+
+    <div class="row" style="gap:8px;align-items:stretch">
+      <div class="stat"><div class="l">ทุนปัจจุบัน</div><div class="v">${money(currentCapital())}</div></div>
+      <div class="stat"><div class="l">กำไรเดือนนี้</div><div class="v" style="color:${pnlColor}">${(sum >= 0 ? '+$' : '−$') + fmt(Math.abs(sum))}</div><div class="s" style="color:${pnlColor}">${pctTxt}</div></div>
+      <div class="stat"><div class="l">ถึงเป้า</div><div class="v">${hits}/${tradeDays}</div><div class="s">วัน</div></div>
+    </div>
+
+    <div class="grid7" style="margin-top:4px">${TH_WD_S.map(w => `<div class="wd">${w}</div>`).join('')}</div>
+    <div class="grid7">${cells}</div>
+
+    <div class="legend">
+      <div><i style="background:#D5F2DF"></i>ถึงเป้า</div>
+      <div><i style="background:#FBEBB0"></i>ไม่ถึงเป้าแต่กำไร</div>
+      <div><i style="background:#FAD7D7"></i>ขาดทุน</div>
+      <div><i style="border:1px solid #C9C6BB"></i>ยังไม่ถึงวัน / ไม่มีบันทึก</div>
+      <div>บน = เป้ารายวัน · ล่าง = ผลจริง (USD)</div>
+    </div>
+
+    <div class="card spacer">
+      <div>
+        <div class="muted" style="font-size:12px">วันนี้ · ${todayLabel}</div>
+        <div style="font-size:16px;font-weight:600;margin-top:2px">${todayLine}</div>
+      </div>
+      <a class="btn" href="#/day/${todayKey}">${tInfo ? ICON.edit + 'แก้ไขบันทึกวันนี้' : ICON.plus + 'จดบันทึกวันนี้'}</a>
+    </div>`;
+
+  document.getElementById('prev').onclick = () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderMain(); };
+  document.getElementById('next').onclick = () => { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderMain(); };
+  document.getElementById('monthTitle').onclick = () => { const n = new Date(); view = { y: n.getFullYear(), m: n.getMonth() }; renderMain(); };
+}
+
+/* ============ หน้าจดบันทึกรายวัน ============ */
+function renderDay(key){
+  app.className = 'page-day';
+  const d = parseYmd(key);
+  const existing = DB.entries[key];
+  const sod = capitalBefore(key);
+  const target = targetFor(key);
+  const s = DB.settings;
+  const draft = {
+    end: existing ? fmt(existing.end) : '',
+    orders: existing && existing.orders != null ? String(existing.orders) : '',
+    wins: existing && existing.wins != null ? String(existing.wins) : '',
+    losses: existing && existing.losses != null ? String(existing.losses) : '',
+    tags: existing ? (existing.tags || []).slice() : [],
+    note: existing ? (existing.note || '') : ''
+  };
+  const TAGS = ['ทำตามแผน', 'FOMO', 'ถือเกินแผน', 'เทรดนอกเวลา'];
+
+  app.innerHTML = `
+    <div class="row" style="gap:4px;height:44px">
+      <a class="iconbtn" href="#/" style="margin-left:-10px" aria-label="กลับไปหน้าปฏิทิน">${ICON.left}</a>
+      <h1 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em">${thDate(d, true)}</h1>
+    </div>
+
+    <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between">
+      <div>
+        <div class="muted" style="font-size:12px">เป้าวันนี้ (${fmt(s.pct)}% ของ${s.compound ? 'ทุนต้นวัน' : 'ทุนเริ่มต้น'})</div>
+        <div style="font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px">${money(target)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="muted" style="font-size:12px">ทุนต้นวัน</div>
+        <div style="font-size:18px;font-weight:600;margin-top:2px">${money(sod)}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="field">
+        <span class="lb">ยอดทุนสิ้นวัน</span>
+        <span class="inp big"><span class="u" style="font-size:18px">$</span><input id="end" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(draft.end)}"></span>
+      </label>
+      <div id="banner" class="banner"></div>
+      <div id="err" class="err" role="alert"></div>
+      <div class="muted" style="font-size:12px">ปฏิทินจะลงสีวันนี้ให้อัตโนมัติ: เขียว ถึงเป้า · เหลือง กำไรแต่ไม่ถึงเป้า · แดง ขาดทุน</div>
+    </div>
+
+    <div class="row" style="gap:10px;align-items:flex-start">
+      <label class="field" style="flex:1 1 0"><span class="lb">ออเดอร์</span><input class="plain" id="orders" type="text" inputmode="numeric" value="${esc(draft.orders)}"></label>
+      <label class="field" style="flex:1 1 0"><span class="lb">ชนะ</span><input class="plain" id="wins" type="text" inputmode="numeric" value="${esc(draft.wins)}"></label>
+      <label class="field" style="flex:1 1 0"><span class="lb">แพ้</span><input class="plain" id="losses" type="text" inputmode="numeric" value="${esc(draft.losses)}"></label>
+    </div>
+
+    <div class="field">
+      <span class="lb">แท็กวันนี้</span>
+      <div class="tags" id="tags">${TAGS.map(t => `<button type="button" class="tag${draft.tags.includes(t) ? ' on' : ''}" data-tag="${esc(t)}" aria-pressed="${draft.tags.includes(t)}">${esc(t)}</button>`).join('')}</div>
+    </div>
+
+    <label class="field">
+      <span class="lb">บันทึกการเทรด</span>
+      <textarea class="plain" id="note" placeholder="เหตุผลเข้าออเดอร์ อารมณ์ ข้อผิดพลาด สิ่งที่ได้เรียนรู้"></textarea>
+    </label>
+
+    <div class="spacer" style="display:flex;flex-direction:column;gap:6px">
+      <button class="btn" id="saveBtn">บันทึกวันนี้</button>
+      ${existing ? '<button class="btn danger" id="delBtn">ลบบันทึกวันนี้</button>' : ''}
+    </div>`;
+
+  const $ = id => document.getElementById(id);
+  $('note').value = draft.note;
+
+  function paintBanner(){
+    const v = parseNum($('end').value);
+    const b = $('banner');
+    if (isNaN(v)) {
+      b.style.background = '#EFEDE6'; b.style.color = '#3D3C38';
+      b.innerHTML = `<div><div style="font-size:12px;color:#6F6D66">กำไร/ขาดทุนวันนี้ (อัตโนมัติ)</div><div style="font-size:26px;font-weight:700;letter-spacing:-.02em">–</div></div><div style="font-size:13px;font-weight:600;text-align:right">กรอกยอดทุนสิ้นวัน<br>เพื่อคำนวณ</div>`;
+      return;
+    }
+    const pnl = round2(v - sod);
+    const st = statusOf(pnl, target);
+    const p = PAL[st];
+    const icon = st === 'hit' ? ICON.check(16) : st === 'loss' ? ICON.down(16) : st === 'partial' ? ICON.up(16) : '';
+    const extra = (st === 'hit' || st === 'partial') && target > 0 ? ' · ' + Math.round(pnl / target * 100) + '%' : '';
+    b.style.background = p.bg; b.style.color = p.fg;
+    b.innerHTML = `<div><div style="font-size:12px;color:${p.sub}">กำไร/ขาดทุนวันนี้ (อัตโนมัติ)</div><div style="font-size:26px;font-weight:700;letter-spacing:-.02em">${signedMoney(pnl)}</div></div><div class="row" style="gap:6px;font-size:13px;font-weight:600;text-align:right">${icon}${p.text}${extra}</div>`;
+  }
+  paintBanner();
+
+  $('end').addEventListener('input', () => { $('err').textContent = ''; paintBanner(); });
+  $('end').addEventListener('blur', () => { const v = parseNum($('end').value); if (!isNaN(v)) $('end').value = fmt(v); });
+  ['orders','wins','losses'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/[^\d]/g, ''); }));
+  $('tags').addEventListener('click', e => {
+    const b = e.target.closest('.tag'); if (!b) return;
+    const t = b.dataset.tag, i = draft.tags.indexOf(t);
+    if (i >= 0) draft.tags.splice(i, 1); else draft.tags.push(t);
+    b.classList.toggle('on'); b.setAttribute('aria-pressed', i < 0);
+  });
+
+  $('saveBtn').onclick = () => {
+    const v = parseNum($('end').value);
+    if (isNaN(v) || v < 0) { $('err').textContent = 'กรุณากรอกยอดทุนสิ้นวันเป็นตัวเลข'; $('end').focus(); return; }
+    const toInt = id => { const t = $(id).value.trim(); return t === '' ? null : parseInt(t, 10); };
+    DB.entries[key] = {
+      end: round2(v),
+      orders: toInt('orders'), wins: toInt('wins'), losses: toInt('losses'),
+      tags: draft.tags, note: $('note').value.trim()
+    };
+    if (save()) { toast('บันทึกแล้ว'); location.hash = '#/'; }
+  };
+  const del = $('delBtn');
+  if (del) del.onclick = () => {
+    if (!confirm('ลบบันทึกของวันที่ ' + thDate(d, false) + ' ?\nยอดทุนของวันถัดไปจะถูกคำนวณใหม่')) return;
+    delete DB.entries[key];
+    if (save()) { toast('ลบแล้ว'); location.hash = '#/'; }
+  };
+}
+
+/* ============ หน้าตั้งค่า ============ */
+function renderSettings(){
+  app.className = 'page-settings';
+  const s = DB.settings;
+  const draft = { cap: fmt(s.startCapital), pct: String(s.pct), days: String(s.days), start: s.startDate, compound: s.compound };
+
+  app.innerHTML = `
+    <div class="row" style="gap:4px;height:44px;margin-top:-4px">
+      <a class="iconbtn" href="#/" style="margin-left:-10px" aria-label="กลับไปหน้าปฏิทิน">${ICON.left}</a>
+      <h1 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em">ตั้งค่าระบบ</h1>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="font-size:13px;font-weight:600">เงินทุน</div>
+      <label class="field"><span class="lb">เงินทุนเริ่มต้น</span>
+        <span class="inp"><span class="u" style="font-size:16px">$</span><input id="cap" type="text" inputmode="decimal" autocomplete="off" value="${esc(draft.cap)}"><span class="u2">USD</span></span>
+      </label>
+      <div class="row between"><span class="muted" style="font-size:13px">ทุนปัจจุบัน (คำนวณจากบันทึก)</span><span style="font-size:16px;font-weight:700">${money(currentCapital())}</span></div>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="font-size:13px;font-weight:600">เป้าหมาย</div>
+      <div class="row" style="gap:10px;align-items:flex-start">
+        <label class="field" style="flex:1 1 0"><span class="lb">เป้าต่อวัน</span>
+          <span class="inp"><input id="pct" type="text" inputmode="decimal" value="${esc(draft.pct)}"><span class="u">%</span></span></label>
+        <label class="field" style="flex:1 1 0"><span class="lb">ระยะเวลา</span>
+          <span class="inp"><input id="days" type="text" inputmode="numeric" value="${esc(draft.days)}"><span class="u2">วัน</span></span></label>
+      </div>
+      <label class="field"><span class="lb">วันเริ่มทำเป้าหมาย</span>
+        <input class="plain" id="start" type="date" value="${esc(draft.start)}"></label>
+      <label class="row between" style="min-height:44px"><span style="font-size:14px;font-weight:500">คิดเป้าแบบทบต้น</span>
+        <input class="sw" id="comp" type="checkbox" ${draft.compound ? 'checked' : ''}></label>
+    </div>
+
+    <div class="dark">
+      <div style="font-size:13px;font-weight:600;color:#CFCDC4">สรุปเป้าหมาย (คำนวณอัตโนมัติ)</div>
+      <div class="row between" style="align-items:baseline"><span style="font-size:13px;color:#CFCDC4" id="sumL1">เป้ารายวัน</span><span style="font-size:20px;font-weight:700" id="sum1"></span></div>
+      <div class="row between" style="align-items:baseline"><span style="font-size:13px;color:#CFCDC4" id="sumL2"></span><span style="font-size:20px;font-weight:700" id="sum2"></span></div>
+      <div class="row between" style="align-items:baseline"><span style="font-size:13px;color:#CFCDC4">สิ้นสุดวันที่</span><span style="font-size:14px;font-weight:600" id="sum3"></span></div>
+    </div>
+
+    <div id="err" class="err" role="alert"></div>
+
+    <div class="spacer" style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn" id="saveBtn">บันทึกการตั้งค่า</button>
+      <button class="btn ghost" id="csvBtn">ส่งออกข้อมูลเป็น CSV</button>
+      <div class="row" style="gap:8px">
+        <button class="btn ghost" id="bkBtn" style="flex:1 1 0">สำรองข้อมูล (JSON)</button>
+        <button class="btn ghost" id="impBtn" style="flex:1 1 0">นำเข้าข้อมูล</button>
+      </div>
+      <input type="file" id="impFile" accept="application/json,.json" class="hide">
+      <button class="btn danger" id="wipeBtn">ล้างข้อมูลทั้งหมด</button>
+    </div>`;
+
+  const $ = id => document.getElementById(id);
+  function readDraft(){
+    return { cap: parseNum($('cap').value), pct: parseNum($('pct').value), days: parseNum($('days').value), start: $('start').value, compound: $('comp').checked };
+  }
+  function paintSummary(){
+    const r = readDraft();
+    const ok = r.cap > 0 && r.pct > 0 && r.days >= 1 && r.start;
+    if (!ok) { ['sum1','sum2','sum3'].forEach(i => $(i).textContent = '–'); $('sumL2').textContent = 'ทุนเป้าหมายเมื่อครบกำหนด'; return; }
+    const days = Math.floor(r.days);
+    const daily = r.cap * r.pct / 100;
+    $('sumL1').textContent = r.compound ? 'เป้าวันแรก (เพิ่มตามทุน)' : 'เป้ารายวัน';
+    $('sum1').textContent = money(daily);
+    const goal = r.compound ? r.cap * Math.pow(1 + r.pct / 100, days) : r.cap + daily * days;
+    $('sumL2').textContent = 'ทุนเป้าหมายเมื่อครบ ' + days + ' วัน';
+    $('sum2').textContent = money(goal);
+    const end = parseYmd(r.start); end.setDate(end.getDate() + days - 1);
+    $('sum3').textContent = thDate(end, false);
+  }
+  paintSummary();
+  ['cap','pct','days','start','comp'].forEach(id => $(id).addEventListener('input', () => { $('err').textContent = ''; paintSummary(); }));
+  $('comp').addEventListener('change', paintSummary);
+  $('cap').addEventListener('blur', () => { const v = parseNum($('cap').value); if (!isNaN(v)) $('cap').value = fmt(v); });
+  $('days').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^\d]/g, ''); });
+
+  $('saveBtn').onclick = () => {
+    const r = readDraft();
+    if (!(r.cap > 0)) return fail('เงินทุนเริ่มต้นต้องมากกว่า 0');
+    if (!(r.pct > 0)) return fail('เป้าต่อวันต้องมากกว่า 0%');
+    if (!(r.days >= 1)) return fail('ระยะเวลาต้องอย่างน้อย 1 วัน');
+    if (!r.start) return fail('กรุณาเลือกวันเริ่มทำเป้าหมาย');
+    DB.settings = { startCapital: round2(r.cap), pct: r.pct, days: Math.floor(r.days), startDate: r.start, compound: r.compound };
+    if (save()) { toast('บันทึกการตั้งค่าแล้ว'); location.hash = '#/'; }
+  };
+  function fail(m){ $('err').textContent = m; }
+
+  $('csvBtn').onclick = exportCsv;
+  $('bkBtn').onclick = exportJson;
+  $('impBtn').onclick = () => $('impFile').click();
+  $('impFile').onchange = e => { const f = e.target.files[0]; if (f) importJson(f); e.target.value = ''; };
+  $('wipeBtn').onclick = () => {
+    if (!confirm('ลบบันทึกและการตั้งค่าทั้งหมดในเครื่องนี้?\nการกระทำนี้ย้อนกลับไม่ได้ (แนะนำให้สำรองข้อมูลก่อน)')) return;
+    DB = DEFAULTS(); save(); toast('ล้างข้อมูลแล้ว'); location.hash = '#/';
+  };
+}
+
+/* ============ ส่งออก / นำเข้า ============ */
+function download(name, mime, text, bom){
+  const blob = new Blob([bom ? '\ufeff' + text : text], { type: mime + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function csvCell(v){ const t = v == null ? '' : String(v); return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+function exportCsv(){
+  const keys = sortedKeys();
+  if (!keys.length) return toast('ยังไม่มีบันทึกให้ส่งออก');
+  const head = ['วันที่','ทุนต้นวัน','ทุนสิ้นวัน','กำไร/ขาดทุน','เป้าวันนั้น','ผล','ออเดอร์','ชนะ','แพ้','แท็ก','บันทึก'];
+  const rows = keys.map(k => {
+    const i = entryInfo(k);
+    return [k, i.sod, i.e.end, i.pnl, round2(i.target), PAL[i.status].text, i.e.orders, i.e.wins, i.e.losses, (i.e.tags || []).join(' | '), i.e.note];
+  });
+  download('trade-journal-' + ymd(new Date()) + '.csv', 'text/csv', [head].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n'), true);
+}
+function exportJson(){
+  download('trade-journal-backup-' + ymd(new Date()) + '.json', 'application/json', JSON.stringify({ app: 'trade-journal', version: 1, ...DB }, null, 2), false);
+}
+function importJson(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || typeof d.entries !== 'object' || typeof d.settings !== 'object') throw new Error('bad shape');
+      const entries = {};
+      for (const [k, v] of Object.entries(d.entries)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && isFinite(Number(v.end))) {
+          entries[k] = { end: Number(v.end), orders: v.orders ?? null, wins: v.wins ?? null, losses: v.losses ?? null, tags: Array.isArray(v.tags) ? v.tags.map(String) : [], note: String(v.note || '') };
+        }
+      }
+      const n = Object.keys(entries).length;
+      if (!confirm('นำเข้า ' + n + ' บันทึก และแทนที่ข้อมูลปัจจุบันทั้งหมด?')) return;
+      const def = DEFAULTS();
+      DB = { settings: Object.assign(def.settings, d.settings), entries };
+      if (save()) { toast('นำเข้าแล้ว ' + n + ' บันทึก'); location.hash = '#/'; renderMain(); }
+    } catch (e) { toast('ไฟล์ไม่ถูกต้อง นำเข้าไม่สำเร็จ'); }
+  };
+  rd.readAsText(file);
+}
+
+/* ============ เริ่มทำงาน ============ */
+route();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
